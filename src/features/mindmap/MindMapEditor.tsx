@@ -69,6 +69,8 @@ export function MindMapWorkspace({
   map,
   onChange,
   onSave,
+  onExportNote,
+  exportingNote,
   onRename,
   onMove,
   onDelete,
@@ -300,6 +302,8 @@ export function MindMapWorkspace({
           onFit={() => canvasRef.current?.fit()}
           onZoom={setZoom}
           onExport={(format) => void exportMap(format)}
+          onExportNote={onExportNote}
+          exportingNote={exportingNote}
           onSave={onSave}
           onRename={onRename}
           onMove={onMove}

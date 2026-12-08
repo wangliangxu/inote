@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { noteExportFormats, type NoteExportFormat } from '../editor/noteExportTypes'
 import {
   ChevronDown,
   Ellipsis,
@@ -46,6 +47,8 @@ interface Props {
   onFit: () => void
   onZoom: (zoom: number) => void
   onExport: (format: MindMapExportFormat) => void
+  onExportNote?: (format: NoteExportFormat) => void
+  exportingNote?: boolean
   onSave?: () => void
   onRename?: () => void
   onMove?: () => void
@@ -321,6 +324,22 @@ export function MindMapToolbar(props: Props) {
                   <span className="mindmap-export-item-description">
                     {t(`mindmap.exportHints.${format.value}`)}
                   </span>
+                </button>
+              ))}
+              {props.onExportNote && noteExportFormats.map((format) => (
+                <button
+                  key={format}
+                  type="button"
+                  role="menuitem"
+                  className="mindmap-export-item"
+                  disabled={props.exportingNote}
+                  onClick={() => {
+                    dismiss()
+                    props.onExportNote?.(format)
+                  }}
+                >
+                  <span className="mindmap-export-item-title">{t(`noteExport.${format}`)}</span>
+                  <span className="mindmap-export-item-description">{t('noteExport.outline')}</span>
                 </button>
               ))}
             </div>

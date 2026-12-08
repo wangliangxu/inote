@@ -11,7 +11,8 @@ import { orderedListStartPlugin } from './orderedListStartPlugin'
 import { automaticCopyColorPlugin } from './automaticCopyColorPlugin'
 import { captureRichTextSelection, restoreRichTextSelection, type RichTextSelectionSnapshot } from './richTextSelection'
 import { isDarkThemeDatasetValue } from '../../shared/theme'
-import { TextCursorInput, RefreshCw, Save, Trash2, MoveRight, Info, Archive, Link2, ListTree, ListOrdered, MoreHorizontal, Focus, ChevronRight, Folder } from 'lucide-react'
+import { TextCursorInput, RefreshCw, Save, Trash2, MoveRight, Info, Archive, Link2, ListTree, ListOrdered, MoreHorizontal, Focus, ChevronRight, Folder, Download } from 'lucide-react'
+import { noteExportFormats, type NoteExportFormat } from './noteExportTypes'
 import { ResizeHandle } from '../../app/components/ResizeHandle'
 import { InlineTitle } from './InlineTitle'
 import { formatShortcut, withShortcut } from '../../app/shortcuts'
@@ -68,6 +69,8 @@ interface EditorProps {
   searchQuery?: string
   onChange: (body: string) => void
   onSave?: () => void
+  onExportNote?: (format: NoteExportFormat) => void
+  exportingNote?: boolean
   onCheckExternal?: () => void
   previewMode?: boolean
   onTogglePreview?: () => void
@@ -149,6 +152,8 @@ export function Editor({
   searchQuery = '',
   onChange,
   onSave,
+  onExportNote,
+  exportingNote,
   onCheckExternal,
   previewMode = false,
   onRename,
@@ -1129,7 +1134,7 @@ export function Editor({
                 <Save size={16} />
               </button>
             ) : null}
-            {onRename || onMove || onCheckExternal || onDelete ? (
+            {onRename || onMove || onCheckExternal || onDelete || onExportNote ? (
               <div ref={moreMenuRef} className="editor-more-menu">
                 <button
                   className={`secondary-action icon-action ${moreMenuOpen ? 'active' : ''}`}
@@ -1162,6 +1167,19 @@ export function Editor({
                         <span className="flex-1">{t('editor.checkFile')}</span>
                       </button>
                     ) : null}
+                    {onExportNote && noteExportFormats.map((format) => (
+                      <button
+                        key={format}
+                        type="button"
+                        role="menuitem"
+                        className="app-menu-item context-menu-item"
+                        disabled={exportingNote}
+                        onClick={runMenuAction(() => onExportNote(format))}
+                      >
+                        <span className="context-menu-icon"><Download size={14} /></span>
+                        <span className="flex-1">{t(`noteExport.${format}`)}</span>
+                      </button>
+                    ))}
                     {onDelete ? (
                       <>
                         <div className="context-menu-separator" role="separator" />

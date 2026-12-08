@@ -1,6 +1,7 @@
 #![recursion_limit = "512"]
 
 mod note_cover;
+mod note_export;
 
 pub mod agent_session;
 pub mod commands;
@@ -89,6 +90,7 @@ pub fn run() {
             reminders::sync_note_reminder,
             mindmap_files::pick_mindmap_files,
             mindmap_files::export_mindmap_file,
+            note_export::save_note_export,
             commands::scan_vault,
             commands::rebuild_search_index,
             commands::scan_vault_and_rebuild_index,

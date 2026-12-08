@@ -1,4 +1,17 @@
 {
+  "noteExport": {
+    "pdf": "导出为 PDF",
+    "png": "导出为 PNG 图像",
+    "docx": "导出为 Word (.docx)",
+    "outline": "以大纲形式导出",
+    "preparing": "正在准备导出笔记…",
+    "saved": "笔记已导出。",
+    "savedWithMissingImages": "笔记已导出，{{count}} 张无法加载的图片已替换为文字。",
+    "imageUnavailable": "图片无法加载",
+    "pngTooLong": "笔记太长，无法导出为单张 PNG。请使用分页 PDF。",
+    "exportTooLarge": "导出文件超过 64 MB 的大小限制。",
+    "failed": "导出笔记失败，请重试或选择其他保存位置。"
+  },
   "app": {
     "newNote": "新建笔记",
     "newFolder": "新建文件夹",

@@ -48,6 +48,7 @@ const CalendarView = lazy(() =>
 const Editor = lazy(() => import("../features/mindmap/MindMapEditor").then((module) => ({ default: module.Editor })));
 import { MINDMAP_KEY, withMindMap } from "../features/mindmap/mindmap";
 import type { MapCreation } from "../features/mindmap/MindMapDialog";
+import type { NoteExportFormat } from "../features/editor/noteExportTypes";
 const MindMapDialog = lazy(() => import("../features/mindmap/MindMapDialog").then(m => ({ default: m.MindMapDialog })));
 import { FeatureBoundary } from "./FeatureBoundary";
 import { buildAgentNoteCommit } from "../features/agent/agentNoteCommit";
@@ -207,6 +208,8 @@ export function App() {
 function Workspace() {
   const { t } = useTranslation();
   const toast = useToast();
+  const [exportingNote, setExportingNote] = useState(false);
+  const exportInProgress = useRef(false);
   // Stable translator for long-lived callbacks (startup effects must not re-run on language change).
   const tRef = useRef(t);
   tRef.current = t;
@@ -1202,6 +1205,34 @@ function Workspace() {
       cancelled = true;
     };
   }, [activeNotePath, linkVersion, vaultRoot]);
+
+  async function exportActiveNote(format: NoteExportFormat) {
+    const note = activeNoteRef.current;
+    if (!note || note.bodyLoaded === false || exportInProgress.current) return;
+    const root = vaultRoot.trim();
+    exportInProgress.current = true;
+    setExportingNote(true);
+    const progress = toast.show({ message: t("noteExport.preparing"), duration: 0 });
+    try {
+      const { exportNote } = await import("../features/editor/noteExport");
+      const { saved, missingImages } = await exportNote(note, format, root, t("noteExport.imageUnavailable"));
+      if (saved) {
+        toast.show({
+          message: missingImages ? t("noteExport.savedWithMissingImages", { count: missingImages }) : t("noteExport.saved"),
+          tone: missingImages ? "info" : "success",
+        });
+      }
+    } catch (error) {
+      console.error("Note export failed", error);
+      const reason = error instanceof Error ? error.message : "";
+      const key = reason === "pngTooLong" || reason === "exportTooLarge" ? reason : "failed";
+      toast.show({ message: t(`noteExport.${key}`), tone: "error" });
+    } finally {
+      toast.dismiss(progress);
+      exportInProgress.current = false;
+      setExportingNote(false);
+    }
+  }
 
   function updateActiveNote(fullContent: string) {
     if (!activeNote) return;
@@ -2249,6 +2280,8 @@ function Workspace() {
                 searchQuery={activeView === "search" ? searchHighlightQuery : ""}
                 onChange={updateActiveNote}
                 onSave={saveActiveNote}
+                onExportNote={(format) => void exportActiveNote(format)}
+                exportingNote={exportingNote}
                 onRename={() => void renameNoteFile(activeNote.path)}
                 onRenameTitle={(title) => void renameActiveNoteTitle(title)}
                 onMove={() => void moveNotePrompt(activeNote.path)}

@@ -1,4 +1,18 @@
 {
+  "noteExport": {
+    "pdf": "Export as PDF",
+    "png": "Export as PNG Image",
+    "docx": "Export as Word (.docx)",
+    "outline": "Export as an outline",
+    "preparing": "Preparing note export…",
+    "saved": "Note exported.",
+    "savedWithMissingImages_one": "Note exported with a text placeholder for {{count}} unavailable image.",
+    "savedWithMissingImages_other": "Note exported with text placeholders for {{count}} unavailable images.",
+    "imageUnavailable": "Image unavailable",
+    "pngTooLong": "This note is too long for a single PNG. Export it as a paginated PDF.",
+    "exportTooLarge": "The export exceeds the 64 MB limit.",
+    "failed": "Could not export the note. Try again or choose another save location."
+  },
   "app": {
     "newNote": "New Note",
     "newFolder": "New Folder",
