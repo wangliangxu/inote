@@ -58,6 +58,7 @@ import { EditorView } from '@codemirror/view'
 import { installTableCellBackspaceGuard } from './tableCellBackspacePlugin'
 import { getCodeMirrorCspExtensions } from './codeMirrorCsp'
 import { diffOnlyExtension } from './diffOnly'
+import { markdownPasteExtension } from './markdownPaste'
 import { installSearchHighlights } from './searchHighlights'
 import { HighlightedText } from '../search/HighlightedText'
 
@@ -1019,6 +1020,7 @@ export function Editor({
       })
     }),
   ], [])
+  const sourceCodeMirrorExtensions = useMemo(() => [markdownPasteExtension, ...codeMirrorExtensions], [codeMirrorExtensions])
 
   const plugins = useMemo(() => [
     headingsPlugin(),
@@ -1057,7 +1059,7 @@ export function Editor({
       codeMirrorExtensions,
       codeBlockLanguages: { js: 'JavaScript', ts: 'TypeScript', tsx: 'TypeScript (React)', css: 'CSS', txt: 'Text', markdown: 'Markdown', json: 'JSON', html: 'HTML', python: 'Python', bash: 'Bash' } 
     }),
-    diffSourcePlugin({ viewMode: savedViewMode as any, diffMarkdown: diffBaseline, codeMirrorExtensions }),
+    diffSourcePlugin({ viewMode: savedViewMode as any, diffMarkdown: diffBaseline, codeMirrorExtensions: sourceCodeMirrorExtensions }),
     toolbarPlugin({
       toolbarContents: () => (
         <DiffSourceToggleWrapper>
@@ -1074,7 +1076,7 @@ export function Editor({
       )
     }),
     realmTrackerPlugin()
-  ], [note.path, vaultRoot, isDark, diffBaseline, realmTrackerPlugin, codeMirrorExtensions])
+  ], [note.path, vaultRoot, isDark, diffBaseline, realmTrackerPlugin, codeMirrorExtensions, sourceCodeMirrorExtensions])
 
   return (
     <article className="editor">

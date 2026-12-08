@@ -22,6 +22,70 @@ beforeEach(() => {
   Range.prototype.getClientRects = vi.fn(() => [] as unknown as DOMRectList)
   Range.prototype.getBoundingClientRect = vi.fn(() => new DOMRect())
 })
+
+describe('pasting webpage content in Markdown source mode', () => {
+  function openSource(previewMode = false) {
+    localStorage.setItem('mdxeditor-view-mode', 'source')
+    const note = { ...demoNotes[0], body: 'Replace me' }
+    const onChange = vi.fn()
+    const editor = render(<Editor note={note} onChange={onChange} previewMode={previewMode} />)
+    const source = editor.container.querySelector('.mdxeditor-source-editor .cm-content')!
+    const view = EditorView.findFromDOM(source)!
+    act(() => view.dispatch({ selection: { anchor: view.state.doc.length - note.body.length, head: view.state.doc.length } }))
+    return { onChange, source, view }
+  }
+
+  function paste(source: Element, plain: string, html = '') {
+    fireEvent.paste(source, { clipboardData: {
+      getData: (type: string) => type === 'text/html' ? html : type === 'text/plain' ? plain : '',
+    } })
+  }
+
+  it('recovers headings, nested lists, links and tables from rendered answer HTML', () => {
+    const { onChange, source, view } = openSource()
+    paste(source, '操作步骤\n加粗与文档\n第一项\n子项\n名称 值\nA | B', `
+      <h2>操作步骤</h2>
+      <p><strong>加粗</strong>与<a href="https://example.com/docs">文档</a></p>
+      <ol start="3"><li>第一项<ul><li>子项</li></ul></li></ol>
+      <div><button>复制表格</button><table>
+        <thead><tr><th>名称</th><th align="right">值</th></tr></thead>
+        <tbody><tr><td>A | B</td><td></td></tr></tbody>
+      </table></div>
+    `)
+    const body = parseMarkdownWithFrontmatter(view.state.doc.toString()).body
+    expect(body).toBe([
+      '## 操作步骤', '', '**加粗**与[文档](https://example.com/docs)', '',
+      '3.  第一项', '    -   子项', '', '| 名称 | 值 |', '| --- | ---: |', '| A \\| B |  |',
+    ].join('\n'))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(parseMarkdownWithFrontmatter(onChange.mock.lastCall![0]).body).toBe(body)
+  })
+
+  it('preserves code indentation and embedded backticks, and uses the original TeX when present', () => {
+    const { source, view } = openSource()
+    paste(source, 'Python\nCopy\nif ready:\n    print(1)\n```\nx2x²', `
+      <code-block data-language="python"><div>Python</div><button>Copy</button>
+        <pre><code>if ready:<br>    print(1)<br>\`\`\`</code></pre>
+      </code-block>
+      <p><span class="katex"><math><semantics><mi>x</mi><annotation encoding="application/x-tex">x^2</annotation></semantics></math><span>x²</span></span></p>
+    `)
+    expect(parseMarkdownWithFrontmatter(view.state.doc.toString()).body).toBe('````python\nif ready:\n    print(1)\n```\n````\n\n$x^2$')
+  })
+
+  it.each(['', '<p>## 标题</p><p>* 条目</p>', '<h2>标题</h2><ul><li>条目</li></ul>'])('keeps copied Markdown as-is with HTML %s', (html) => {
+    const { source, view } = openSource()
+    const original = '## 标题\n\n* 条目\n\n'
+    paste(source, original, html)
+    expect(parseMarkdownWithFrontmatter(view.state.doc.toString()).body).toBe(original)
+  })
+
+  it('keeps preview read-only', () => {
+    const { onChange, source, view } = openSource(true)
+    paste(source, '标题', '<h2>标题</h2>')
+    expect(parseMarkdownWithFrontmatter(view.state.doc.toString()).body).toBe('Replace me')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
 afterEach(cleanup)
 
 function Workspace({ original, onSave }: { original: Note, onSave: (markdown: string) => void }) {
