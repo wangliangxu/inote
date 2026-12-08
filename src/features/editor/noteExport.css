@@ -27,7 +27,9 @@
 .note-export-page :is(p, ul, ol, pre, blockquote, table, hr) { margin: 0 0 0.85em; }
 .note-export-page :is(ul, ol) { padding-inline-start: 1.75em; }
 .note-export-page ul { list-style: disc; }
-.note-export-page ol { list-style: decimal; }
+.note-export-page ol { list-style: none; }
+.note-export-page ol > li { position: relative; }
+.note-export-list-number { position: absolute; top: 0; right: 100%; padding-right: 0.4em; white-space: nowrap; }
 .note-export-page ul ul { list-style: circle; }
 .note-export-page li p { margin: 0; }
 .note-export-page li :is(ul, ol) { margin-bottom: 0; }
